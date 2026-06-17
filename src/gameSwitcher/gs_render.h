@@ -238,4 +238,40 @@ void renderBrightness(AppState *state)
     }
 }
 
+void renderFavToast(AppState *state)
+{
+    if (state->fav_toast_start == 0)
+        return;
+
+    const char *msg = state->fav_toast_added ? "Added to Favorites" : "Removed from Favorites";
+    SDL_Color color_white = {255, 255, 255};
+    SDL_Surface *text = TTF_RenderUTF8_Blended(resource_getFont(TITLE), msg, color_white);
+    if (text == NULL)
+        return;
+
+    int pad_x = (int)(20.0 * g_scale);
+    int pad_y = (int)(10.0 * g_scale);
+    int w = text->w + 2 * pad_x;
+    int h = text->h + 2 * pad_y;
+
+    SDL_Rect bg_rect = {
+        (g_display.width - w) / 2,
+        (g_display.height - h) / 2,
+        w, h};
+
+    /* Draw a semi-transparent black background behind the text, using the
+     * same surface format and alpha value as transparent_bg. */
+    SDL_Surface *bg = SDL_CreateRGBSurface(0, w, h, 32,
+        0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    if (bg != NULL) {
+        SDL_FillRect(bg, NULL, 0xBE000000);
+        SDL_BlitSurface(bg, NULL, screen, &bg_rect);
+        SDL_FreeSurface(bg);
+    }
+
+    SDL_Rect text_rect = {bg_rect.x + pad_x, bg_rect.y + pad_y};
+    SDL_BlitSurface(text, NULL, screen, &text_rect);
+    SDL_FreeSurface(text);
+}
+
 #endif // GAME_SWITCHER_RENDER_H__

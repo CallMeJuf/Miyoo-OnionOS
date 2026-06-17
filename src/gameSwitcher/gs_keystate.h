@@ -9,6 +9,7 @@
 #include "utils/keystate.h"
 
 #include "gs_appState.h"
+#include "gs_favorites.h"
 #include "gs_model.h"
 #include "gs_popMenu.h"
 #include "gs_romscreen.h"
@@ -203,6 +204,13 @@ void handleUpdateKeystateMain(AppState *state)
         if (game_list_len != 0) {
             action_confirmRemove(state);
         }
+    }
+
+    if (keystate[SW_BTN_L1] == PRESSED && game_list_len > 0) {
+        bool added = favorites_toggle(&game_list[state->current_game]);
+        state->fav_toast_added = added;
+        state->fav_toast_start = state->last_ticks;
+        state->changed = true;
     }
 
     if (state->current_game_changed) {
