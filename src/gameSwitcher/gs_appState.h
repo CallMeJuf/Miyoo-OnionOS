@@ -47,6 +47,9 @@ typedef struct {
     int gameNameScrollSpeed;
     int gameNameScrollStart;
     int gameNameScrollEnd;
+    uint32_t fav_toast_start;
+    uint32_t fav_toast_timeout;
+    bool fav_toast_added;
 } AppState;
 
 static AppState appState = {
@@ -85,7 +88,10 @@ static AppState appState = {
     .gameNameScrollX = 0,
     .gameNameScrollSpeed = 10,
     .gameNameScrollStart = 20,
-    .gameNameScrollEnd = 20};
+    .gameNameScrollEnd = 20,
+    .fav_toast_start = 0,
+    .fav_toast_timeout = 1500,
+    .fav_toast_added = false};
 
 static void sigHandler(int sig)
 {

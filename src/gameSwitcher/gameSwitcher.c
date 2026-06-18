@@ -28,6 +28,7 @@
 #include "utils/surfaceSetAlpha.h"
 
 #include "gs_appState.h"
+#include "gs_favorites.h"
 #include "gs_history.h"
 #include "gs_keystate.h"
 #include "gs_overlay.h"
@@ -92,6 +93,11 @@ int main(int argc, char *argv[])
             appState.changed = true;
         }
 
+        if (appState.fav_toast_start != 0 && ticks - appState.fav_toast_start > appState.fav_toast_timeout) {
+            appState.fav_toast_start = 0;
+            appState.changed = true;
+        }
+
         handleKeystate(&appState);
 
         if (battery_hasChanged(ticks, &battery_percentage))
@@ -100,7 +106,7 @@ int main(int argc, char *argv[])
         if (appState.acc_ticks >= appState.time_step) {
             appState.acc_ticks -= appState.time_step;
 
-            if (!appState.changed && !appState.brightness_changed && (appState.surfaceGameName == NULL || appState.surfaceGameName->w <= appState.game_name_max_width))
+            if (!appState.changed && !appState.brightness_changed && appState.fav_toast_start == 0 && (appState.surfaceGameName == NULL || appState.surfaceGameName->w <= appState.game_name_max_width))
                 continue;
 
             Game_s *game = &game_list[appState.current_game];
@@ -128,7 +134,7 @@ int main(int argc, char *argv[])
                 renderGameName(&appState);
             }
 
-            if (!appState.changed && !appState.brightness_changed) {
+            if (!appState.changed && !appState.brightness_changed && appState.fav_toast_start == 0) {
                 render();
                 continue;
             }
@@ -147,6 +153,8 @@ int main(int argc, char *argv[])
             if (!appState.first_render) {
                 renderPopMenu(&appState);
             }
+
+            renderFavToast(&appState);
 
             render();
 
